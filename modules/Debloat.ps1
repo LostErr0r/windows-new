@@ -62,7 +62,12 @@ function Invoke-DebloatModule {
     $cfg = Get-Cfg $Config 'debloat'
     if (-not (Get-Cfg $cfg 'enabled' $true)) { Write-Log 'Модуль debloat выключен в конфиге' 'WARN'; return }
 
-    $apps = @(Get-Cfg $cfg 'apps' @())
+    # apps — рекомендуемые (строки), optionalApps — по желанию ({ id, enabled }); берутся включённые
+    $apps = @(foreach ($e in @(Get-Cfg $cfg 'apps' @()) + @(Get-Cfg $cfg 'optionalApps' @())) {
+        if ($e -is [string]) { $e }
+        elseif ($e -and (Get-Cfg $e 'enabled' $true)) { [string](Get-Cfg $e 'id' '') }
+    }) | Where-Object { $_ }
+    $apps = @($apps)
     if ($apps.Count -gt 0) {
         Invoke-Step "Удаление $($apps.Count) встроенных приложений" {
             foreach ($a in $apps) { if ($a) { Remove-AppxSafe -Name $a } }

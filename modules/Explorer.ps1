@@ -42,6 +42,9 @@ function Invoke-ExplorerModule {
         if (Get-Cfg $cfg 'hideDesktopRecycleBin' $false) {
             Set-RegValue "$EXP\HideDesktopIcons\NewStartPanel" $clsidRecycle 1
         }
+        if (Get-Cfg $cfg 'hideDesktopThisPC' $false) {
+            Set-RegValue "$EXP\HideDesktopIcons\NewStartPanel" '{20D04FE0-3AEA-1069-A2D8-08002B30309D}' 1
+        }
     }
 
     if (Get-Cfg $cfg 'darkTheme' $true) {

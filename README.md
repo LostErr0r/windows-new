@@ -6,7 +6,8 @@ A post-install setup script for Windows 10/11. Everything it does is described i
 
 ## Features
 
-- **Apps** — install via winget, silent install of exe/msi from disk, a list of things to install by hand (with links).
+- **Apps** — by category (AI, games, bypass/VPN, creative, system…): winget, latest GitHub release, direct link, silent exe/msi install from disk.
+- **Two languages** — the menu runs in English or Russian and switches right in the menu.
 - **Privacy** — telemetry, advertising ID, activity history, Cortana, Bing in Start, Copilot, Recall.
 - **Debloat** — remove built-in apps (Xbox, Bing, Teams, Clipchamp, Solitaire, …; they come back from Microsoft Store). OneDrive optional.
 - **Explorer & taskbar** — file extensions, hidden files, classic context menu, compact view, navigation pane, widgets, search, seconds in clock, Start "Recommended".
@@ -24,8 +25,9 @@ WindowsDoProgram\
 ├─ config.json        ALL settings — edit this file
 ├─ modules\
 │   ├─ Common.ps1     shared helpers: log, registry, services, dry-run
-│   ├─ Menu.ps1       checklist: pick items inside a module
-│   ├─ Apps.ps1       install apps via winget and from disk
+│   ├─ Lang.ps1       UI language: strings in Russian and English
+│   ├─ Menu.ps1       console UI: menu and checklists
+│   ├─ Apps.ps1       install apps by category
 │   ├─ Privacy.ps1    telemetry, ads, Cortana, Copilot, Recall
 │   ├─ Debloat.ps1    remove built-in apps, OneDrive
 │   ├─ Explorer.ps1   Explorer, taskbar, dark theme, Start menu
@@ -42,87 +44,183 @@ WindowsDoProgram\
 ## Quick start
 
 1. Copy the folder to a USB stick or cloud storage so it survives reinstalls.
-2. After installing Windows, double-click `Run.bat`. A menu appears:
+2. After installing Windows, double-click `Run.bat`. A menu appears, driven by the arrow keys:
 
 ```
-[1] Run EVERYTHING from config.json (no questions)
-[2] Install apps
-[3] Privacy and telemetry
-[4] Remove built-in apps
-[5] Explorer, taskbar, appearance
-[6] Appearance: cursors and EJECT theme
-[7] System: power and settings
-[D] Toggle check mode (DryRun)
-[C] Open config.json in Notepad
-[L] Open the logs folder
-[0] Exit
+  WindowsDoProgram — Windows post-install setup
+
+    [x] Install apps                              0 of 60
+    [x] Privacy and telemetry                     12 of 13
+    [x] Remove built-in apps                      25 of 32
+    [x] Explorer, taskbar, appearance             12 of 24
+    [x] Looks: cursors and EJECT theme            0 of 2
+    [x] System: power and settings                4 of 12
+
+       Language / Язык:  < English >
+    [ ] Dry run — change nothing, only show what would happen
+
+    >> Start selected (4 sections)
+       Save selection                            not saved
+       Update all apps (winget)
+       Backup and restore
+       Network diagnostics — ping and spikes
+       Exit
+
+  ↑↓ move   Space on/off   Enter open / run   Esc exit
 ```
 
-- **[1]** runs everything from the config without asking.
-- **[2]–[7]** open the module's checklist (see below).
-- **[D]** — check mode: the script only prints what it would do, tagged `[DRY]`, and changes nothing.
-- **[C]** — open `config.json` in Notepad. **[L]** — open the logs folder.
+The menu has six sections: Install apps, Privacy and telemetry, Remove built-in apps, Explorer, taskbar, appearance, Looks: cursors and EJECT theme, and System: power and settings.
 
-The menu itself is in Russian; module names above are translated for reference.
+- **↑↓** — move to a line; a hint for it appears at the bottom.
+- At startup the sections are on, but **nothing inside is ticked**. You tick only what you need. The exceptions are Privacy and telemetry, Remove built-in apps and Explorer: their Recommended group (safe settings; ads, discontinued services, things with a replacement; Explorer and taskbar conveniences) starts ticked. The Optional group (location; Xbox, Phone Link, new Outlook, OneDrive; Explorer and taskbar looks, a matter of taste) you tick yourself — each item's hint says what breaks without it. To have the menu open with the ticks from `config.json` instead, set `"menuPreselect": true` there.
+- **Enter** on a section opens it so you can tick items (see below).
+- **Space** on a section turns it on or off; the ticks inside stay as they are. A section with nothing ticked is skipped and not counted in "Start selected".
+- **Language / Язык** — Space, Enter or **←→** switch the menu between English and Russian. The starting language comes from `"language"` in `config.json` (`"auto"` follows Windows).
+- **Dry run** — the script walks through every step but changes nothing; it only logs what it would do (marked `[DRY]`). Handy for checking your selection.
+- **Start selected** — shows what will run, then runs it after Enter. The report goes to the `logs` folder; its path is printed at the end.
 
-### Picking items inside a module
+### Picking apps
 
-Checkboxes start out as written in `config.json`:
+Apps are grouped into categories. The first time you open it nothing is ticked (unless `config.json` has `"menuPreselect": true`). **A** ticks every app at once:
 
 ```
-   Install apps
-   -- via winget --
-   [x]   1. Firefox (Russian)  (Mozilla.Firefox.ru)      [x]  14. Everything  (voidtools.Everything)
-   [x]   2. Telegram  (Telegram.TelegramDesktop)         [ ]  15. KeePassXC  (KeePassXCTeam.KeePassXC)
-   ...
-   Selected: 24 of 27
-   [A] all   [N] none   [I] invert   [S] RUN selected   [0] back
-   Input: 15, 20-23
+  Install apps  →  D:\Programs\<app>   Selected: 58 of 59
+── AI                           ── Bypass / VPN                ── System
+  [x] Bionic                      [x] Cloudflare WARP            [x] MiniBin
+  [x] Claude                      [x] AmneziaVPN                 [x] PowerToys
+  [x] ChatGPT                     [x] Happ                       [x] Notepad++
+  [x] Codex CLI                   [x] zapret-discord-youtube     [x] Ocypus Digital
+
+── Games                        ── Creative                    ── Monitoring & testing
+  [x] Steam                       [x] OBS Studio                 [x] HWiNFO
+  [x] Epic Games Launcher         [x] CapCut                     [x] CrystalDiskInfo
+
+  winget: Anthropic.Claude
+  ↑↓←→ move   Space on/off   A all   N none   I invert   Enter/Esc done
 ```
 
-- Type a number (or several separated by commas, or a range `5-12`) to toggle an item.
-- Items with a value (cursors `dark`/`light`, power plan `high`/`balanced`/`ultimate`, taskbar search) cycle through their options when you enter the number again; the last position is "don't change".
-- `[-]` items are not set in `config.json` (e.g. time zone) — put a value in the config and they become available.
-- `S` runs the module with only the ticked items. The selection applies to one run; `config.json` is not modified.
+- **Space** toggles an app. **A** / **N** / **I** — all, none, invert.
+- If the list doesn't fit the window's height, it is laid out in several columns across the window. **↑↓** walk the list in order, **←→** jump to the next column, **PgUp/PgDn** page through columns when not all of them fit (the bottom right then says "more on the right →"). The bigger the window, the more columns: full screen usually shows the whole list.
+- The hint at the bottom shows where the app comes from (winget, GitHub, a link, disk) and its note.
+- **Enter** or **Esc** returns to the menu and keeps your ticks. If nothing is ticked, the section is turned off. The selection applies to this run only; `config.json` is not changed.
+
+### Save selection
+
+Once you have ticked what you need in every section, pick **Save selection** in the main menu and press Enter. The ticks (and the apps folder) go to `selection.json` next to the script, and next time the menu opens with them. `config.json` is not changed. **Delete** on this item forgets the saved selection. Apps added to `config.json` after saving appear unticked. Runs without the menu (`-All`, `-Modules`) do not use the saved selection.
+
+### Update all apps
+
+**Update all apps (winget)** shows what has updates and, after `Y`, updates everything at once (`winget upgrade --all`). In a dry run it only lists them.
+
+### Backup and restore
+
+**Backup and restore**:
+
+- **[B] Back up** — before reinstalling. Saves to another drive (by default the non-system drive with the most free space, folder `WDP-Backup`; drive C: will not do — the reinstall wipes it):
+  - **drivers** (`Export-WindowsDriver`) — hardware works after the reinstall without internet. Third-party drivers are split by kind — network, Bluetooth, audio, chipset, USB and input, storage, NVIDIA graphics, AMD graphics, virtual adapters (VPN, VMware), other; each kind shows its devices, driver count and size. Graphics and virtual adapters are off by default: a fresh graphics driver is easier from NVIDIA App or AMD Software, and VPN apps and VMware install their drivers themselves. For AMD only video, HDMI audio and Adrenalin components count as graphics — AMD chipset drivers go to Chipset. Restore offers the same kinds;
+  - **Wi-Fi profiles with passwords** (passwords are stored as plain text);
+  - **app settings** — OBS (scenes, profiles), Windhawk (mods and their settings, with its registry key), Telegram (sign-in without a code), PowerToys, Notepad++;
+  - **game saves** from `Saved Games`, `Documents\My Games` and `AppData\LocalLow` — without caches and service folders.
+
+  Before copying it shows a list with sizes — untick what you don't need. It offers to close open apps.
+- **[R] Restore** — after reinstalling and installing your apps. Finds backups on every drive (USB sticks included), offers the newest and puts back what you tick: Wi-Fi, drivers (`pnputil`, then reboot), app settings, saves.
+
+What to back up is in the `backup` section of `config.json`: app folders (with `%APPDATA%`, `%LOCALAPPDATA%`, `%ProgramData%`, `{documents}` and `{programs}` — the apps folder from `installRoot`), which subfolders and files to skip, registry keys and save folders.
+
+### Summary at the end
+
+After the sections run, a short summary comes at the bottom: per section — how much was done, warnings and errors, then the errors themselves (up to 15 lines) and whether a reboot is needed. The full log is still in `logs`.
+
+### Network diagnostics
+
+The **Network diagnostics — ping and spikes** item in the main menu (or `.\Setup.ps1 -NetCheck`) finds what makes ping jump. It works in three steps:
+
+1. **Diagnostics — changes nothing.** Pings the router and the internet (`8.8.8.8`) for a minute, times DNS and, if you agree, measures ping under load (downloads a test file for ~15 seconds to reveal bufferbloat). Then it says where the problem is — at home (Wi-Fi, network card, router) or further out (ISP, VPN) — and lists likely causes: VPN, Wi-Fi and weak signal, Wi-Fi and network card power saving (Green Ethernet, EEE), roaming, torrents and background traffic, update sharing, non-default TCP settings, slow DNS.
+2. **Fixes one by one.** For each cause that can be fixed from the PC it shows what it will do and waits: `Y` apply, `N` skip, `Q` stop. The rest is advice (a cable instead of Wi-Fi, QoS on the router).
+3. **The "after" test** and a before/after table: green is better, red is worse.
+
+If a VPN is on, the script asks you to turn it off for the test: many VPNs answer pings themselves, so the internet test through them is not real. Every applied fix is saved to `logs\network_undo_*.json` — the next time you run the diagnostics you can undo them with `U`. Each run's report goes to `logs\network_*.txt`. Test length and the ping address are set in the `netcheck` section of `config.json`.
 
 ### Without the menu, from PowerShell
 
 ```powershell
-.\Setup.ps1 -All                       # everything from the config
-.\Setup.ps1 -Modules privacy,explorer  # only selected modules
-.\Setup.ps1 -All -DryRun               # show what would be done, change nothing
+.\Setup.ps1 -All                       # everything per config
+.\Setup.ps1 -Modules apps,privacy,system   # selected modules only (apps, privacy, debloat, explorer, theme, system)
+.\Setup.ps1 -All -DryRun               # show what would happen, change nothing
 .\Setup.ps1 -All -NoRestorePoint       # skip the restore point
-.\Setup.ps1 -ConfigPath D:\my.json     # another config file
+.\Setup.ps1 -ConfigPath D:\my.json     # another config
+.\Setup.ps1 -Lang en                   # language: auto, ru or en
+.\Setup.ps1 -NetCheck                  # network diagnostics only
 ```
 
-Modules: `apps`, `privacy`, `debloat`, `explorer`, `theme`, `system`.
+Modules: only `apps` for now.
 
 ## Configuring config.json
 
-- Lines starting with `//` and trailing `//` comments are ignored.
+- Lines starting with `//`, and the rest of a line after `//`, are comments.
 - `true` — apply, `false` — skip. Every module has its own `"enabled"`.
-- A trailing comma after the last list element is allowed.
+- A trailing comma after the last list item is fine.
+- `"language": "auto"` — menu language: `"auto"` (follow Windows), `"ru"` or `"en"`.
 
-### Apps via winget
+### Apps by category
 
-Find the package ID:
+Apps live in `apps.categories`. A category has a name in both languages and a list of apps:
+
+```json
+"categories": [
+  { "name": { "ru": "Игры", "en": "Games" },
+    "apps": [
+      { "name": "Steam",   "winget": "Valve.Steam" },
+      { "name": "Discord", "winget": "Discord.Discord", "enabled": false }
+    ] }
+]
+```
+
+Current categories:
+
+| Category | Apps |
+|---|---|
+| AI | Bionic, Claude, ChatGPT, Codex CLI, DSH Desktop (DeepSeek Harness), Antigravity |
+| Games | Steam, Epic Games Launcher, Rockstar Games Launcher, EA app, Ubisoft Connect, Discord, qBittorrent |
+| Game runtimes | Visual C++ 2015+ (x64, x86), DirectX 9-11, .NET Desktop Runtime 8 and 10, XNA Framework 4.0 (off by default) |
+| Bypass / VPN | Cloudflare WARP, AmneziaVPN, Happ, zapret-discord-youtube |
+| Creative | OBS Studio, CapCut, ArtCraft, VLC |
+| Study | Obsidian |
+| Drivers | NVIDIA App, GIGABYTE Control Center, Snappy Driver Installer Origin |
+| Development | Android Studio, Git, VS Code, PowerShell 7, Docker Desktop, Python 3.14, JDK 25 (Eclipse Temurin) |
+| System | MiniBin, PowerToys, Notepad++, Ocypus Digital |
+| Monitoring & testing | HWiNFO, CrystalDiskInfo, OCCT, MSI Afterburner |
+| Archivers | WinRAR, 7-Zip |
+| System customization | Windhawk, Everything, TranslucentTB, WinDynamicDesktop |
+| Passwords | KeePassXC |
+| Messengers | Telegram, Mattermost |
+| Browsers | Firefox, Google Chrome, Opera, Opera GX, Yandex Browser |
+
+Each app has a `"name"` and exactly one source:
+
+| Source | Example | What it does |
+|---|---|---|
+| `winget` | `"winget": "Valve.Steam"` | installs a winget package |
+| `github` | `"github": { "repo": "Flowseal/zapret-discord-youtube", "asset": "*.rar", "dest": "{desktop}" }` | downloads a file from the latest release |
+| `download` | `"download": { "url": "https://...zip", "dest": "{root}", "folder": "Ocypus Digital" }` | downloads a file from a direct link |
+| `local` | `"local": { "path": "resources\\installers\\MiniBin-6.1.1.1-Setup.exe", "args": "/S", "detect": "MiniBin" }` | runs an installer from disk silently |
+| `manual` | `"manual": "https://example.com/download"` | only shows the link and opens it in the browser |
+
+Optional fields:
+
+- `"enabled": false` — the app is listed but not ticked by default.
+- `"note"` — a hint, as a string or `{ "ru": "...", "en": "..." }`. Shown in the menu and after install.
+- Category names, `note` and even the winget ID can be given in both languages. That is how Firefox installs as Russian (`Mozilla.Firefox.ru`) or English (`Mozilla.Firefox`) depending on the menu language.
+
+Install order: all winget apps first (including WinRAR, needed for `.rar`), then GitHub and link downloads, then installers from disk, and manual steps last. Apps that are already installed are skipped.
+
+Find a winget package ID:
 
 ```powershell
 winget search "chrome"
 ```
 
-Add it to `apps.winget`:
-
-```json
-"winget": [
-  "Google.Chrome",
-  { "id": "7zip.7zip", "name": "7-Zip" },
-  { "id": "Microsoft.VisualStudioCode", "args": "--scope machine" },
-  { "id": "Discord.Discord", "enabled": false }
-]
-```
-
-Already installed apps are skipped.
+A winget app can also have `"args"` (extra switches), `"folder"`, `"location"` or `"noLocation"` (see below).
 
 ### Install folder (off the system drive)
 
@@ -133,66 +231,64 @@ Already installed apps are skipped.
 
 Every app goes into its own subfolder: `D:\Programs\Firefox`, `D:\Programs\Steam`, `D:\Programs\OBS Studio` (folder name = app name without parentheses).
 
-**When started from the menu, the script first asks where to install.** It lists drives with size and free space, recommends the config option (Enter accepts), offers `<drive>\Programs` for every drive, and accepts a custom path or `0` for defaults:
+**When you open the Install apps section, the script first asks which drive to install to**, and only then shows the app list. If you never open the section, the question comes after Start, before anything is installed. Pick with the arrow keys:
 
 ```
-   Where to install?
-     C:  System       476 GB, free  120 GB (system)
-     D:  Data         931 GB, free  500 GB
+  Where should apps be installed?
 
-   [1] D:\Programs   (recommended: D:\Programs)
-   [2] C:\Programs   (system drive)
-   [0] Default (usually C:\Program Files)
-   Number, custom path (e.g. E:\Soft) or Enter — option [1]:
+    D:\Programs        drive D: «Data», 500 of 931 GB free   (recommended)
+    E:\Programs        drive E: «Games», 200 of 466 GB free
+    C:\Program Files   drive C:, standard Windows folder
+    C:\Programs        drive C:, 120 of 476 GB free, system
+
+    Custom path...
 ```
 
-- `installRoot` is an ordered list of candidates; the first whose drive exists wins: a concrete path, `"auto"` (the non-system drive with the most free space, folder `Programs` on it) or `"%SystemDrive%\\Programs"` (a separate folder on the system drive). An empty list `[]` means defaults.
-- In `-All` / `-Modules` mode from the command line there is no prompt: the first matching candidate is used, and if none matches, apps install to defaults. `askInstallRoot: false` disables the prompt in the menu too.
-- The folder is passed to winget as `--location`. Installers that cannot choose a folder (Discord, CapCut, msix packages such as TranslucentTB) silently install where they always do; the log tells you where each app actually landed.
-- Per app you can set `"folder": "Games\\Steam"` (inside `installRoot`), `"location": "E:\\Steam"` (any path) or `"noLocation": true` (leave the folder alone).
-- winget portable packages go to `installRoot\_portable` (the script writes this into winget settings).
+- The script finds every local drive, including the system one. Each drive offers `<drive>\Programs`, with every app in its own folder inside.
+- `C:\Program Files` means "as usual": each installer uses its own default folder.
+- "Custom path..." lets you type any folder, e.g. `E:\Soft`.
+- The cursor starts on the `installRoot` option from the config, and on your previous choice when reopened. **Esc** goes back to the menu.
+- The chosen folder is shown next to the section in the main menu and on the confirmation screen.
 
-### Latest release from GitHub
+- `installRoot` — options in order; the first whose drive exists wins: a specific path, `"auto"` (the non-system drive with the most free space, `Programs` folder on it) or `"%SystemDrive%\\Programs"` (a separate folder on the system drive). Empty list `[]` — defaults.
+- In `-All` / `-Modules` mode there are no questions: the first matching option is used, or defaults if none match.
+- The folder is passed to winget as `--location`. Installers that cannot choose a folder (Discord, CapCut, msix packages such as TranslucentTB and ChatGPT) silently install where they always do; the log tells you where each app actually landed.
+- A winget app can set `"folder": "Games\\Steam"` (inside `installRoot`), `"location": "E:\\Steam"` (any path) or `"noLocation": true` (leave the folder alone).
+- Portable winget packages (such as Codex CLI) go to `installRoot\_portable` (the script writes this into winget settings).
 
-`apps.github` downloads a file from a repository's latest release and unpacks it. This is how [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) is set up: the `.rar` goes to the desktop and is unpacked into a `zapret-discord-youtube-<version>` folder.
+### Downloads: GitHub and direct links
 
-```json
-"github": [
-  { "name": "zapret-discord-youtube", "repo": "Flowseal/zapret-discord-youtube", "asset": "*.rar",
-    "dest": "{desktop}", "extract": true, "keepArchive": false }
-]
-```
+`github` downloads a file from a repository's latest release; `download` uses a direct link. This is how [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) (a `.rar` on the desktop, unpacked into `zapret-discord-youtube-<version>`) and Ocypus Digital (a zip into `<apps folder>\Ocypus Digital`) are set up.
 
-- `asset` — file mask in the release: `*.rar`, `*.zip`, `*x64*.exe`.
-- `dest` — where to put it: `{desktop}` (the real desktop, even when redirected to OneDrive), `{downloads}` or any path.
-- `extract` — unpack. `.zip` uses PowerShell; `.rar`/`.7z`/`.tar.gz` try WinRAR, 7-Zip, then Windows' built-in `tar.exe`. That is why GitHub downloads run after winget: WinRAR is already installed by then.
+- `asset` (`github` only) — file mask in the release: `*.rar`, `*.zip`, `*x64*.exe`.
+- `dest` — where to put it: `{desktop}` (the desktop, even if redirected to OneDrive), `{downloads}`, `{root}` (the chosen apps folder) or any path.
+- `folder` — the unpack folder name inside `dest`. Without it, the archive name without extension is used (GitHub releases include the version there).
+- `extract` — unpack it. `.zip` is unpacked by PowerShell; `.rar`/`.7z`/`.tar.gz` by WinRAR, 7-Zip or Windows' built-in `tar.exe`, whichever works first.
 - `keepArchive: false` — the archive is deleted after a successful unpack. If unpacking fails, the archive stays.
-- If the folder for this version already exists, it is skipped. A new version downloads next to the old one.
+- If the folder already exists, it is skipped. A new GitHub release downloads next to the old one.
+- `run` — run an installer after downloading: `true` runs the downloaded file itself; a mask such as `"*Setup*.exe"` picks a file in the unpacked folder. Without `args` the installer opens its normal window and the script waits until you finish. NVIDIA App and GIGABYTE Control Center (not in winget) are installed this way.
+- `detect` — how to tell the app is already installed (same as for installers from disk). If found, nothing is downloaded. For NVIDIA App it is a file path: on Russian Windows the app is listed as «Приложение NVIDIA», so a name match would fail.
+- `cleanup: true` — delete the downloaded installer after a successful install.
+- The NVIDIA App and GIGABYTE Control Center links contain a version number. The old link keeps working, but for a newer version you need to replace it in `config.json` (the comment there says where to get it).
 - Antivirus software may flag the WinDivert driver inside zapret. If files disappear after unpacking, add the folder to Defender exclusions yourself; the script does not add exclusions.
 
 ### Installers from disk
 
-`apps.local` — exe/msi files in `resources\installers`, installed silently:
+`local` — exe/msi from `resources\installers`, installed silently:
 
 ```json
-"local": [
-  { "name": "MiniBin", "path": "resources\\installers\\MiniBin-6.1.1.1-Setup.exe", "args": "/S /D={root}\\MiniBin", "detect": "MiniBin" }
-]
+{ "name": "MiniBin",
+  "local": { "path": "resources\\installers\\MiniBin-6.1.1.1-Setup.exe", "args": "/S /D={root}\\MiniBin", "detect": "MiniBin" } }
 ```
 
-- `args` — silent-install switches: NSIS `/S`, Inno Setup `/VERYSILENT /NORESTART`; for msi the script adds `/qn` itself.
-- `{root}` in `args` is replaced with `installRoot`: NSIS `/D={root}\\App` (always last, no quotes), Inno Setup `/DIR={root}\\App`. With an empty `installRoot` such arguments are dropped.
-- `detect` — part of the name in "Apps & features", or a file path (`%ProgramFiles(x86)%\...`). If found, the install is skipped.
+- `args` — silent switches: NSIS `/S`, Inno Setup `/VERYSILENT /NORESTART`; for msi the script adds `/qn` itself.
+- `{root}` in `args` is replaced by the apps folder: NSIS `/D={root}\\App` (always last, no quotes), Inno Setup `/DIR={root}\\App`. If no folder is chosen, such arguments are dropped.
+- `detect` — part of the name in "Apps & features", or a file path (`%ProgramFiles(x86)%\...`). If found, the app is skipped.
+- Without `args` the installer opens its normal window and the script waits until you finish.
 
-### Apps not in winget
+### Manual
 
-`apps.manual` — things to install by hand. At the end of the module the script prints this list and, if `openManualLinks: true`, opens the links in the browser.
-
-```json
-"manual": [
-  { "name": "Ocypus Digital", "url": "https://www.ocypus.com/download", "note": "download and install" }
-]
-```
+`manual` — a link to something you install by hand. At the end the module prints these apps and, if `openManualLinks: true`, opens the links in the browser.
 
 ### Removing built-in apps
 

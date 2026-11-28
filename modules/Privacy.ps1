@@ -111,6 +111,21 @@ function Invoke-PrivacyModule {
         }
     }
 
+    if (Get-Cfg $cfg 'disableDeliveryOptimization' $false) {
+        Invoke-Step 'Оптимизация доставки (раздача обновлений)' {
+            # 0 = качать обновления только с серверов Microsoft, ничего не раздавать
+            Set-RegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' 'DODownloadMode' 0
+        }
+    }
+
+    if (Get-Cfg $cfg 'disableEdgeBackground' $false) {
+        Invoke-Step 'Edge в фоне' {
+            $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
+            Set-RegValue $k 'BackgroundModeEnabled' 0   # не работать после закрытия окна
+            Set-RegValue $k 'StartupBoostEnabled' 0     # не запускаться заранее при входе в Windows
+        }
+    }
+
     if (Get-Cfg $cfg 'disableLocation' $false) {
         Invoke-Step 'Геолокация' {
             Set-RegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors' 'DisableLocation' 1

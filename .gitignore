@@ -2,7 +2,14 @@
 logs/*
 !logs/.gitkeep
 
+# большие установщики (каждый больше лимита GitHub в 100 МБ) / large installers over GitHub's 100 MB limit
+SeeMe/*.exe
+SeeMe/*.msi
+
 # мусор Windows / Windows junk
 Thumbs.db
 desktop.ini
 *.lnk
+
+# сохранённый выбор в меню (у каждого свой) / saved menu selection (personal)
+selection.json

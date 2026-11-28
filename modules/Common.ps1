@@ -21,6 +21,16 @@ function Write-Log {
     if ($Global:WDP_LogFile) {
         try { Add-Content -Path $Global:WDP_LogFile -Value $line -Encoding UTF8 } catch {}
     }
+    # Итоговый отчёт: считаем успехи, предупреждения и ошибки текущего раздела
+    if ($Global:WDP_Tally -and $Global:WDP_TallyKey -and $Global:WDP_Tally.Contains($Global:WDP_TallyKey)) {
+        $t = $Global:WDP_Tally[$Global:WDP_TallyKey]
+        switch ($Level) {
+            'OK'    { $t.Ok++ }
+            'DRY'   { $t.Dry++ }
+            'WARN'  { $t.Warn++; if ($t.Msgs.Count -lt 30) { $t.Msgs.Add("! $Message") } }
+            'ERROR' { $t.Err++;  if ($t.Msgs.Count -lt 30) { $t.Msgs.Add("x $Message") } }
+        }
+    }
 }
 
 function Test-DryRun { return [bool]$Global:WDP_DryRun }
@@ -38,7 +48,7 @@ function Invoke-Step {
     param([string]$Name, [scriptblock]$Action)
     Write-Log $Name 'STEP'
     try { & $Action }
-    catch { Write-Log "Ошибка в шаге '$Name': $($_.Exception.Message)" 'ERROR' }
+    catch { Write-Log (Tr 'step.error' $Name $_.Exception.Message) 'ERROR' }
 }
 
 # ---------- Реестр ----------
@@ -134,8 +144,8 @@ function New-RestorePointSafe {
         Checkpoint-Computer -Description $Description -RestorePointType MODIFY_SETTINGS -ErrorAction Stop
         if ($null -ne $old) { Set-ItemProperty -Path $srKey -Name SystemRestorePointCreationFrequency -Value $old }
         else { Remove-ItemProperty -Path $srKey -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue }
-        Write-Log "Точка восстановления '$Description' создана" 'OK'
+        Write-Log (Tr 'restore.ok' $Description) 'OK'
     } catch {
-        Write-Log "Не удалось создать точку восстановления: $($_.Exception.Message)" 'WARN'
+        Write-Log (Tr 'restore.fail' $_.Exception.Message) 'WARN'
     }
 }

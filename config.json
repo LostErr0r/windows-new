@@ -8,10 +8,17 @@
   // Создавать точку восстановления перед изменениями
   "createRestorePoint": true,
 
-  // ---------- 1. Установка программ через winget ----------
-  // Список ID пакетов. Найти ID: winget search "название"
-  // Можно писать просто строку "Google.Chrome"
-  // или объект { "id": "7zip.7zip", "name": "7-Zip", "args": "--scope machine" }
+  // Язык меню: "auto" — по языку Windows, "ru" — русский, "en" — английский.
+  // Menu language: "auto" — follow Windows, "ru" — Russian, "en" — English.
+  "language": "auto",
+
+  // Галочки в меню при запуске:
+  //   false — разделы включены, но внутри ни одной галочки: отмечаете вручную только нужное;
+  //   true  — пункты внутри отмечены так, как записано ниже в этом файле.
+  // На запуск без меню (.\Setup.ps1 -All / -Modules) не влияет: там всегда берётся этот файл.
+  "menuPreselect": false,
+
+  // ---------- 1. Установка программ ----------
   "apps": {
     "enabled": true,
     // Источник winget. "winget" — только официальный репозиторий (рекомендуется).
@@ -23,93 +30,225 @@
     //   "D:\\Programs"            — конкретный путь
     //   "auto"                    — самый свободный несистемный диск, папка Programs на нём
     //   "%SystemDrive%\\Programs" — отдельная папка на системном диске (если других дисков нет)
-    // Если ни один вариант не подошёл: из меню скрипт спросит путь, в режиме -All поставит по умолчанию.
     // Пустой список [] — всегда по умолчанию (обычно C:\Program Files).
     // Каждая программа ставится в свою подпапку: D:\Programs\Firefox, D:\Programs\Steam ...
     // Установщики, которые не умеют выбирать папку (Discord, CapCut, msix-пакеты), ставятся по умолчанию.
-    // У программы можно указать: "folder": "Games\\Steam" (внутри installRoot),
-    // "location": "E:\\Steam" (любой путь) или "noLocation": true (не трогать папку).
     "installRoot": [ "D:\\Programs", "auto" ],
-    // При запуске из меню всегда спрашивать, куда ставить (показывает диски; Enter = вариант выше).
-    // В режиме -All из командной строки вопросов нет — берётся installRoot.
+    // При запуске из меню всегда спрашивать, куда ставить.
     "askInstallRoot": true,
-
-    "winget": [
-      // --- Браузер, связь ---
-      { "id": "Mozilla.Firefox.ru",             "name": "Firefox (русский)" },   // англ. версия: Mozilla.Firefox
-      { "id": "Telegram.TelegramDesktop",       "name": "Telegram" },
-      { "id": "Discord.Discord",                "name": "Discord" },
-
-      // --- VPN / прокси ---
-      { "id": "AmneziaVPN.AmneziaVPN",          "name": "AmneziaVPN" },
-      { "id": "Happ.Happ",                      "name": "Happ" },
-
-      // --- ИИ, заметки, разработка ---
-      { "id": "Anthropic.Claude",               "name": "Claude" },
-      { "id": "AnywhereLabs.DSHDesktop",        "name": "DSH Desktop (DeepSeek Harness)" },
-      { "id": "Google.Antigravity",             "name": "Antigravity" },
-      { "id": "Obsidian.Obsidian",              "name": "Obsidian" },
-
-      // --- Игры ---
-      { "id": "Valve.Steam",                    "name": "Steam" },
-      { "id": "EpicGames.EpicGamesLauncher",    "name": "Epic Games Launcher" },
-
-      // --- Утилиты ---
-      { "id": "RARLab.WinRAR",                  "name": "WinRAR" },
-      { "id": "voidtools.Everything",           "name": "Everything" },
-      { "id": "KeePassXCTeam.KeePassXC",        "name": "KeePassXC" },
-      { "id": "RamenSoftware.Windhawk",         "name": "Windhawk" },
-      { "id": "CharlesMilette.TranslucentTB",   "name": "TranslucentTB" },
-      { "id": "t1m0thyj.WinDynamicDesktop",     "name": "WinDynamicDesktop" },
-      { "id": "ElementLabs.Bionic",             "name": "Bionic" },
-
-      // --- Железо, мониторинг ---
-      { "id": "REALiX.HWiNFO",                  "name": "HWiNFO" },
-      { "id": "Guru3D.Afterburner",             "name": "MSI Afterburner" },
-
-      // --- Видео ---
-      { "id": "OBSProject.OBSStudio",           "name": "OBS Studio" },
-      { "id": "ByteDance.CapCut",               "name": "CapCut" }
-    ],
-
-    // Последний релиз с GitHub: скачать файл из релиза и распаковать.
-    //   repo        — "владелец/репозиторий"
-    //   asset       — маска файла в релизе: "*.rar", "*.zip", "*x64*.exe" ...
-    //   dest        — куда положить: {desktop} — рабочий стол, {downloads} — Загрузки, или любой путь
-    //   extract     — распаковать (.zip, .rar, .7z, .tar.gz; .rar — через WinRAR, 7-Zip или встроенный tar)
-    //   keepArchive — оставить архив после распаковки
-    // Если папка этой версии уже есть — пропуск. Вышла новая версия — скачается рядом со старой.
-    "github": [
-      { "name": "zapret-discord-youtube", "repo": "Flowseal/zapret-discord-youtube", "asset": "*.rar",
-        "dest": "{desktop}", "extract": true, "keepArchive": false,
-        "note": "запуск: service.bat → Install Service (автозапуск) или general.bat от имени администратора" }
-    ],
-
-    // Локальные установщики из папки resources\installers (путь относительно папки скрипта).
-    //   args   — ключи тихой установки (NSIS: /S, Inno Setup: /VERYSILENT /NORESTART, msi — ключи к /qn).
-    //            {root} заменяется на installRoot: NSIS "/S /D={root}\\MiniBin", Inno "/DIR={root}\\App".
-    //   detect — как понять, что уже стоит: часть имени в «Установка и удаление программ»
-    //            или путь к файлу (можно с %ProgramFiles(x86)% и т.п.)
-    "local": [
-      { "name": "MiniBin (корзина в трее)", "path": "resources\\installers\\MiniBin-6.1.1.1-Setup.exe", "args": "/S /D={root}\\MiniBin", "detect": "MiniBin",
-        "note": "после установки запустить MiniBin и включить автозапуск в его настройках" }
-    ],
-
-    // Программы и шаги, которых нет в winget — в конце работы модуля выводится
-    // список, а ссылки открываются в браузере (openManualLinks).
+    // Открыть в браузере ссылки программ, которые ставятся вручную ("manual").
     "openManualLinks": true,
-    "manual": [
-      { "name": "uTorrent Web",      "url": "https://www.utorrent.com/web/",                                 "note": "скачать и установить вручную" },
-      { "name": "Ocypus Digital",    "url": "https://www.ocypus.com/download",                               "note": "ПО для кулера/дисплея Ocypus" },
-      { "name": "Windhawk → мод «Better file sizes in Explorer details»",
-        "url": "https://windhawk.net/mods/explorer-details-better-file-sizes",
-        "note": "открыть Windhawk → Explore → найти мод → Install" }
+
+    // Категории программ. Название категории — { "ru": ..., "en": ... }.
+    // Программа — "name" и ОДИН источник:
+    //   "winget":   "Valve.Steam"                       — пакет winget (можно { "ru": ..., "en": ... })
+    //   "github":   { "repo", "asset", "dest", "extract", "keepArchive" } — файл из последнего релиза GitHub
+    //   "download": { "url", "dest", "folder", "extract" } — файл по прямой ссылке
+    //               + "run": true (запустить скачанный файл) или "*.exe" (файл в распакованной папке),
+    //                 "args" — ключи установщика, "detect" — как понять, что уже стоит, "cleanup": true — удалить после
+    //   "local":    { "path", "args", "detect" }        — установщик из папки проекта
+    //   "manual":   "https://..."                       — только показать ссылку
+    // Необязательно: "enabled": false — по умолчанию не отмечена; "note" — подсказка (строка или { "ru", "en" });
+    // для winget: "args", "folder" (внутри installRoot), "location" (любой путь), "noLocation": true.
+    // В "dest": {desktop} — рабочий стол, {downloads} — Загрузки, {root} — папка установки программ.
+    // Порядок установки: сначала все winget (там WinRAR для .rar), затем GitHub и ссылки, затем с диска.
+    "categories": [
+      { "name": { "ru": "ИИ", "en": "AI" },
+        "apps": [
+          { "name": "Bionic",                         "winget": "ElementLabs.Bionic" },
+          { "name": "Claude",                         "winget": "Anthropic.Claude" },
+          { "name": "ChatGPT",                        "winget": "OpenAI.ChatGPT" },
+          { "name": "Codex CLI",                      "winget": "OpenAI.Codex",
+            "note": { "ru": "агент для кода в терминале: команда codex", "en": "terminal coding agent: run codex" } },
+          { "name": "DSH Desktop (DeepSeek Harness)", "winget": "AnywhereLabs.DSHDesktop" },
+          { "name": "Antigravity",                    "winget": "Google.Antigravity" }
+        ] },
+
+      { "name": { "ru": "Игры", "en": "Games" },
+        "apps": [
+          { "name": "Steam",                          "winget": "Valve.Steam" },
+          { "name": "Epic Games Launcher",            "winget": "EpicGames.EpicGamesLauncher" },
+          { "name": "Rockstar Games Launcher",        "winget": "RockstarGames.Launcher" },
+          // EA app — замена Origin (Origin закрыт, его пакет в winget больше не работает)
+          { "name": "EA app",                         "winget": "ElectronicArts.EADesktop",
+            "note": { "ru": "лаунчер EA, бывший Origin", "en": "EA launcher, formerly Origin" } },
+          { "name": "Ubisoft Connect",                "winget": "Ubisoft.Connect" },
+          { "name": "Discord",                        "winget": "Discord.Discord" },
+          { "name": "qBittorrent",                    "winget": "qBittorrent.qBittorrent",
+            "note": { "ru": "торрент-клиент без рекламы", "en": "ad-free torrent client" } }
+        ] },
+
+      // Системные библиотеки, без которых многие игры не запускаются на свежей Windows.
+      // Ставятся только в стандартные папки Windows ("noLocation": true).
+      { "name": { "ru": "Библиотеки для игр", "en": "Game runtimes" },
+        "apps": [
+          { "name": "Visual C++ 2015+ x64",           "winget": "Microsoft.VCRedist.2015+.x64", "noLocation": true },
+          { "name": "Visual C++ 2015+ x86",           "winget": "Microsoft.VCRedist.2015+.x86", "noLocation": true,
+            "note": { "ru": "32-битная версия: нужна многим играм даже на 64-битной Windows",
+                      "en": "32-bit version: many games need it even on 64-bit Windows" } },
+          { "name": "DirectX 9-11",                   "winget": "Microsoft.DirectX",            "noLocation": true,
+            "note": { "ru": "старые библиотеки DirectX 9–11 (d3dx9, xinput1_3 и др.)",
+                      "en": "legacy DirectX 9–11 libraries (d3dx9, xinput1_3, etc.)" } },
+          { "name": ".NET Desktop Runtime 8",         "winget": "Microsoft.DotNet.DesktopRuntime.8",  "noLocation": true },
+          { "name": ".NET Desktop Runtime 10",        "winget": "Microsoft.DotNet.DesktopRuntime.10", "noLocation": true },
+          { "name": "XNA Framework 4.0",              "winget": "Microsoft.XNARedist",          "noLocation": true, "enabled": false,
+            "note": { "ru": "только для старых инди-игр (Terraria, Stardew Valley до 1.5 и др.)",
+                      "en": "only for older indie games (Terraria, pre-1.5 Stardew Valley, etc.)" } }
+        ] },
+
+      { "name": { "ru": "Обходы блокировок", "en": "Bypass / VPN" },
+        "apps": [
+          { "name": "Cloudflare WARP",                "winget": "Cloudflare.Warp" },
+          { "name": "AmneziaVPN",                     "winget": "AmneziaVPN.AmneziaVPN" },
+          { "name": "Happ",                           "winget": "Happ.Happ" },
+          { "name": "zapret-discord-youtube",
+            "github": { "repo": "Flowseal/zapret-discord-youtube", "asset": "*.rar", "dest": "{desktop}", "extract": true, "keepArchive": false },
+            "note": { "ru": "запуск: service.bat → Install Service (автозапуск) или general.bat от имени администратора",
+                      "en": "run service.bat → Install Service (autostart) or general.bat as administrator" } }
+        ] },
+
+      { "name": { "ru": "Творчество", "en": "Creative" },
+        "apps": [
+          { "name": "OBS Studio",                     "winget": "OBSProject.OBSStudio" },
+          { "name": "CapCut",                         "winget": "ByteDance.CapCut" },
+          { "name": "ArtCraft",                       "winget": "ArtCraft.ArtCraft" },
+          { "name": "VLC",                            "winget": "VideoLAN.VLC",
+            "note": { "ru": "видеоплеер: открывает почти любой формат без кодеков", "en": "media player: plays almost any format without extra codecs" } }
+        ] },
+
+      { "name": { "ru": "Учёба", "en": "Study" },
+        "apps": [
+          { "name": "Obsidian",                       "winget": "Obsidian.Obsidian",
+            "note": { "ru": "заметки и база знаний в Markdown", "en": "Markdown notes and knowledge base" } }
+        ] },
+
+      { "name": { "ru": "Разработка", "en": "Development" },
+        "apps": [
+          { "name": "Android Studio",                 "winget": "Google.AndroidStudio",
+            "note": { "ru": "среда разработки Android; SDK скачивается при первом запуске",
+                      "en": "Android IDE; the SDK is downloaded on first launch" } },
+          { "name": "Git",                            "winget": "Git.Git",
+            "note": { "ru": "добавляется в PATH: команда git и Git Bash", "en": "added to PATH: git command and Git Bash" } },
+          { "name": "VS Code",                        "winget": "Microsoft.VisualStudioCode" },
+          // msix-пакет — папку выбрать нельзя
+          { "name": "PowerShell 7",                   "winget": "Microsoft.PowerShell", "noLocation": true,
+            "note": { "ru": "новый PowerShell, команда pwsh; встроенный 5.1 остаётся", "en": "modern PowerShell, run pwsh; built-in 5.1 stays" } },
+          // Docker ставится в папку по умолчанию (C:\Program Files\Docker)
+          { "name": "Docker Desktop",                 "winget": "Docker.DockerDesktop", "noLocation": true,
+            "note": { "ru": "нужен WSL 2; после установки может потребоваться перезагрузка",
+                      "en": "requires WSL 2; a reboot may be needed after install" } },
+          // Python сам добавляется в PATH, команды python и py; другая версия — Python.Python.3.13 и т.д.
+          { "name": "Python 3.14",                    "winget": "Python.Python.3.14",
+            "note": { "ru": "добавляется в PATH: команды python, pip и py", "en": "added to PATH: python, pip and py commands" } },
+          // Eclipse Temurin — бесплатная сборка OpenJDK; ставит JAVA_HOME и PATH.
+          // Другая версия: EclipseAdoptium.Temurin.21.JDK (прошлая LTS), .17.JDK ...
+          { "name": "JDK 25 (Eclipse Temurin)",       "winget": "EclipseAdoptium.Temurin.25.JDK",
+            "note": { "ru": "Java 25 LTS; прописывает JAVA_HOME и PATH", "en": "Java 25 LTS; sets JAVA_HOME and PATH" } }
+        ] },
+
+      { "name": { "ru": "Система", "en": "System" },
+        "apps": [
+          { "name": "MiniBin",
+            "local": { "path": "resources\\installers\\MiniBin-6.1.1.1-Setup.exe", "args": "/S /D={root}\\MiniBin", "detect": "MiniBin" },
+            "note": { "ru": "корзина в трее; после установки включите автозапуск в её настройках",
+                      "en": "recycle bin in the tray; enable autostart in its settings after install" } },
+          { "name": "PowerToys",                      "winget": "Microsoft.PowerToys",
+            "note": { "ru": "утилиты Microsoft: запуск по Alt+Space, раскладка окон, пипетка цвета и др.",
+                      "en": "Microsoft utilities: Alt+Space launcher, window layouts, color picker and more" } },
+          { "name": "Notepad++",                      "winget": "Notepad++.Notepad++" },
+          { "name": "Ocypus Digital",
+            "download": { "url": "https://ocypus.oss-cn-hongkong.aliyuncs.com/Ocypus%20Digital%202.0.6.zip",
+                          "dest": "{root}", "folder": "Ocypus Digital", "extract": true },
+            "note": { "ru": "ПО для кулера/дисплея Ocypus: откройте папку и запустите программу",
+                      "en": "Ocypus cooler/display software: open the folder and run it" } }
+        ] },
+
+      { "name": { "ru": "Мониторинг и тесты", "en": "Monitoring & testing" },
+        "apps": [
+          { "name": "HWiNFO",                         "winget": "REALiX.HWiNFO" },
+          { "name": "CrystalDiskInfo",                "winget": "CrystalDewWorld.CrystalDiskInfo",
+            "note": { "ru": "состояние и температура дисков (SMART)", "en": "drive health and temperature (SMART)" } },
+          { "name": "OCCT",                           "winget": "OCBase.OCCT.Personal",
+            "note": { "ru": "стресс-тест процессора, видеокарты, памяти и блока питания; бесплатно для личного использования",
+                      "en": "CPU, GPU, RAM and PSU stress test; free for personal use" } },
+          { "name": "MSI Afterburner",                "winget": "Guru3D.Afterburner" }
+        ] },
+
+      { "name": { "ru": "Архиваторы", "en": "Archivers" },
+        "apps": [
+          // WinRAR нужен скрипту для распаковки .rar (zapret-discord-youtube); 7-Zip — запасной вариант
+          { "name": "WinRAR",                         "winget": "RARLab.WinRAR" },
+          { "name": "7-Zip",                          "winget": "7zip.7zip",
+            "note": { "ru": "бесплатный архиватор: .7z, .zip, .rar и другие", "en": "free archiver: .7z, .zip, .rar and more" } }
+        ] },
+
+      { "name": { "ru": "Кастомизация системы", "en": "System customization" },
+        "apps": [
+          { "name": "Windhawk",                       "winget": "RamenSoftware.Windhawk" },
+          { "name": "Everything",                     "winget": "voidtools.Everything" },
+          { "name": "TranslucentTB",                  "winget": "CharlesMilette.TranslucentTB" },
+          { "name": "WinDynamicDesktop",              "winget": "t1m0thyj.WinDynamicDesktop" }
+        ] },
+
+      // NVIDIA App и GIGABYTE Control Center нет в winget — скачиваются с сайтов производителей и запускается их установщик
+      // (обычным окном: установку нужно пройти самому). В ссылках есть номер версии — когда выйдет новая,
+      // старая ссылка продолжит работать, но для свежей версии её нужно заменить:
+      //   NVIDIA:   https://www.nvidia.com/en-us/software/nvidia-app/
+      //   GIGABYTE: https://www.gigabyte.com/Support/Utility/Motherboard
+      { "name": { "ru": "Драйверы", "en": "Drivers" },
+        "apps": [
+          { "name": "NVIDIA App",
+            "download": { "url": "https://us.download.nvidia.com/nvapp/client/11.0.9.585/x64/NVIDIA_app_v11.0.9.585_x64.exe",
+                          "dest": "{downloads}", "extract": false, "run": true, "cleanup": true,
+                          // по пути, а не по названию: в русской Windows программа называется «Приложение NVIDIA»
+                          "detect": "%ProgramFiles%\\NVIDIA Corporation\\NVIDIA app\\CEF\\NVIDIA app.exe" },
+            "note": { "ru": "драйверы видеокарты NVIDIA и их обновление", "en": "NVIDIA GPU drivers and updates" } },
+          { "name": "GIGABYTE Control Center",
+            "download": { "url": "https://download.gigabyte.com/FileList/Utility/GCC_26.11.19.01.zip",
+                          "dest": "{downloads}", "folder": "GCC Setup", "extract": true, "run": "*Setup*.exe",
+                          "detect": "GIGABYTE Control Center", "cleanup": true },
+            "note": { "ru": "драйверы и утилиты для плат GIGABYTE; архив ~900 МБ", "en": "drivers and utilities for GIGABYTE boards; ~900 MB archive" } },
+          // портативная, без установщика; не путать с платным Snappy Driver Installer (SDI)
+          { "name": "Snappy Driver Installer Origin", "winget": "GlennDelahoy.SnappyDriverInstallerOrigin",
+            "note": { "ru": "находит и ставит недостающие драйверы (сеть, Wi-Fi, чипсет); паки драйверов качает сама при запуске",
+                      "en": "finds and installs missing drivers (network, Wi-Fi, chipset); downloads driver packs itself on launch" } }
+        ] },
+
+      { "name": { "ru": "Пароли", "en": "Passwords" },
+        "apps": [
+          { "name": "KeePassXC",                      "winget": "KeePassXCTeam.KeePassXC" }
+        ] },
+
+      { "name": { "ru": "Мессенджеры", "en": "Messengers" },
+        "apps": [
+          { "name": "Telegram",                       "winget": "Telegram.TelegramDesktop" },
+          { "name": "Mattermost",                     "winget": "Mattermost.MattermostDesktop",
+            "note": { "ru": "клиент для рабочих чатов; при первом запуске укажите адрес сервера",
+                      "en": "team chat client; enter your server address on first launch" } }
+        ] },
+
+      { "name": { "ru": "Браузеры", "en": "Browsers" },
+        "apps": [
+          // русская или английская версия — по языку меню
+          { "name": "Firefox",                        "winget": { "ru": "Mozilla.Firefox.ru", "en": "Mozilla.Firefox" } },
+          // Chrome и Яндекс не умеют выбирать папку — ставятся по умолчанию
+          { "name": "Google Chrome",                  "winget": "Google.Chrome",  "noLocation": true },
+          { "name": "Opera",                          "winget": "Opera.Opera" },
+          { "name": "Opera GX",                       "winget": "Opera.OperaGX",
+            "note": { "ru": "игровой браузер Opera", "en": "Opera's gaming browser" } },
+          { "name": "Yandex Browser",                 "winget": "Yandex.Browser", "noLocation": true }
+        ] }
     ]
   },
 
   // ---------- 2. Приватность и телеметрия ----------
   "privacy": {
     "enabled": true,
+    // В меню отмечено сразу то, что здесь true (группа «Рекомендуется»), даже при "menuPreselect": false.
+    // Геолокация — в группе «По желанию», её отмечаете сами.
+    "menuPreselect": true,
+
+    // Рекомендуется
     "disableTelemetry": true,            // телеметрия, службы DiagTrack и задачи сбора данных
     "disableAdvertisingId": true,        // рекламный идентификатор
     "disableTailoredExperiences": true,  // «персонализированные возможности»
@@ -120,29 +259,33 @@
     "disableBingInSearch": true,         // поиск в интернете из меню Пуск
     "disableCopilot": true,
     "disableRecall": true,
+    "disableDeliveryOptimization": true, // не раздавать обновления Windows другим компьютерам через интернет
+    "disableEdgeBackground": true,       // Edge не работает в фоне и не запускается заранее
+
+    // По желанию: ломает авто-часовой пояс, «Найти устройство», погоду и карты по местоположению
     "disableLocation": false             // полностью отключить геолокацию
   },
 
   // ---------- 3. Удаление встроенных приложений ----------
   "debloat": {
     "enabled": true,
-    "removeOneDrive": false,
+    // В меню список «Рекомендуется удалить» сразу отмечен (даже при "menuPreselect": false),
+    // список «По желанию» и OneDrive — нет, их отмечаете сами.
+    "menuPreselect": true,
+
     // Имена пакетов AppX. Посмотреть установленные: Get-AppxPackage | Select Name
+    // Рекомендуется удалить: реклама, закрытые сервисы и то, чему есть замена. Удаляется всё из списка.
     "apps": [
       "Microsoft.549981C3F5F10",           // Cortana
       "Microsoft.BingNews",
       "Microsoft.BingWeather",
       "Microsoft.BingSearch",
       "Microsoft.Copilot",
-      "Microsoft.GamingApp",               // Xbox
-      "Microsoft.Xbox.TCUI",
-      "Microsoft.XboxGameOverlay",
-      "Microsoft.XboxGamingOverlay",
-      "Microsoft.XboxIdentityProvider",
+      "Microsoft.XboxGameOverlay",         // старый оверлей Xbox
       "Microsoft.XboxSpeechToTextOverlay",
       "Microsoft.GetHelp",
       "Microsoft.Getstarted",              // Советы
-      "Microsoft.MicrosoftOfficeHub",
+      "Microsoft.MicrosoftOfficeHub",      // ярлык-реклама Microsoft 365, сам Office не трогает
       "Microsoft.MicrosoftSolitaireCollection",
       "Microsoft.People",
       "Microsoft.PowerAutomateDesktop",
@@ -151,46 +294,63 @@
       "Microsoft.WindowsMaps",
       "Microsoft.MixedReality.Portal",
       "Microsoft.SkypeApp",
-      "Microsoft.YourPhone",               // Связь с телефоном
-      "Microsoft.ZuneMusic",               // Media Player
+      "Microsoft.ZuneMusic",               // Media Player (замена — VLC)
       "Microsoft.ZuneVideo",               // Кино и ТВ
-      "Microsoft.OutlookForWindows",
       "Microsoft.Windows.DevHome",
       "MicrosoftTeams",
       "MSTeams",
       "Clipchamp.Clipchamp",
       "microsoft.windowscommunicationsapps" // Почта и Календарь
-    ]
+    ],
+
+    // По желанию: то, что может пригодиться. Удаляются только пункты с "enabled": true
+    // (в меню — только отмеченные).
+    "optionalApps": [
+      { "id": "Microsoft.XboxIdentityProvider", "enabled": false },  // вход в Xbox-аккаунт в играх
+      { "id": "Microsoft.Xbox.TCUI",            "enabled": false },  // окна входа и друзей Xbox в играх
+      { "id": "Microsoft.GamingApp",            "enabled": false },  // приложение Xbox, Game Pass
+      { "id": "Microsoft.XboxGamingOverlay",    "enabled": false },  // игровая панель Win+G
+      { "id": "Microsoft.YourPhone",            "enabled": false },  // Связь с телефоном
+      { "id": "Microsoft.OutlookForWindows",    "enabled": false }   // новый Outlook
+    ],
+
+    // Удалить OneDrive целиком (вместе с синхронизацией)
+    "removeOneDrive": false
   },
 
   // ---------- 4. Проводник, панель задач, внешний вид ----------
   "explorer": {
     "enabled": true,
+    // В меню сразу отмечена группа «Рекомендуется»; группа «По желанию» — дело вкуса, её отмечаете сами.
+    // Без меню (-All) применяется всё, что здесь true, в обеих группах.
+    "menuPreselect": true,
+
+    // --- Рекомендуется ---
     "showFileExtensions": true,
     "showHiddenFiles": true,
     "openExplorerToThisPC": true,        // Проводник открывается на «Этот компьютер»
     "classicContextMenu": true,          // старое контекстное меню (Win 10 стиль)
     "hideRecentFilesInExplorer": true,   // не показывать недавние/частые файлы и облачные файлы на главной
-    "darkTheme": true,
+    "taskbarSearch": "icon",             // "hidden" | "icon" | "box" | "iconLabel"
+    "hideTaskView": true,
+    "hideWidgets": true,
+    "hideChat": true,
+    "hideCopilotButton": true,
+    "endTaskInTaskbar": true,            // пункт «Завершить задачу» в меню панели задач
+    "disableStartRecommendations": true, // убрать «Рекомендуем» в Пуске
 
-    // --- из «Explorer config.bat» (Apply All) ---
+    // --- По желанию (дело вкуса; частично из «Explorer config.bat», Apply All) ---
+    "darkTheme": true,
     "compactView": true,                 // компактный вид (меньше отступы между файлами)
     "hideStatusBar": true,               // скрыть строку состояния внизу окна
     "hideHomeInNavPane": true,           // убрать «Главная» из левой панели
     "hideGalleryInNavPane": true,        // убрать «Галерея» из левой панели
     "hideNetworkInNavPane": true,        // убрать «Сеть» из левой панели
     "showRecycleBinInNavPane": true,     // показать «Корзина» в левой панели
+    "hideDesktopThisPC": true,           // убрать значок «Этот компьютер» с рабочего стола
     "hideDesktopRecycleBin": true,       // убрать значок корзины с рабочего стола (корзина — в MiniBin/левой панели)
-
     "taskbarAlignLeft": false,           // кнопки панели задач слева
-    "taskbarSearch": "icon",             // "hidden" | "icon" | "box" | "iconLabel"
-    "hideTaskView": true,
-    "hideWidgets": true,
-    "hideChat": true,
-    "hideCopilotButton": true,
     "showSecondsInClock": true,          // секунды в часах на панели задач
-    "endTaskInTaskbar": true,            // пункт «Завершить задачу» в меню панели задач
-    "disableStartRecommendations": true, // убрать «Рекомендуем» в Пуске
     "showMorePinsInStart": false         // больше закреплённых в Пуске
   },
 
@@ -214,20 +374,72 @@
     }
   },
 
+  // ---------- Резервная копия (пункт меню «Резервная копия и восстановление») ----------
+  "backup": {
+    // Куда сохранять — первый подходящий вариант. Системный диск не подходит: его сотрёт переустановка.
+    //   "D:\\WDP-Backup" — конкретная папка; "auto" — самый свободный несистемный диск, папка WDP-Backup.
+    // Восстановление ищет копии и здесь, и в папке WDP-Backup в корне каждого диска (включая флешки).
+    "folder": [ "auto" ],
+
+    // Настройки программ: папки (можно с %APPDATA%, %LOCALAPPDATA%, %ProgramData%, {documents},
+    // {programs} — папка установки программ из installRoot, например D:\\Programs). Берутся те, что существуют.
+    // exclude — какие подпапки не брать (кэш, логи), excludeFiles — какие файлы (сама программа),
+    // process — закрыть перед копированием,
+    // ветки реестра и служба — для программ, которые хранят настройки там.
+    "apps": [
+      { "name": "OBS Studio", "process": "obs64", "paths": [ "%APPDATA%\\obs-studio" ],
+        "exclude": [ "logs", "crashes", "updates", "profiler_data" ],
+        "note": { "ru": "сцены, источники, профили и настройки записи", "en": "scenes, sources, profiles and recording settings" } },
+      { "name": "Windhawk", "process": "windhawk", "service": "Windhawk", "paths": [ "%ProgramData%\\Windhawk" ],
+        "exclude": [ "Symbols" ], "registry": [ "HKLM\\SOFTWARE\\Windhawk" ],
+        "note": { "ru": "установленные моды и их настройки", "en": "installed mods and their settings" } },
+      // Telegram, установленный в свою папку (installRoot), хранит tdata рядом с Telegram.exe
+      { "name": "Telegram", "process": "Telegram",
+        "paths": [ "%APPDATA%\\Telegram Desktop\\tdata", "{programs}\\Telegram\\Telegram Desktop\\tdata" ],
+        "exclude": [ "user_data*", "emoji", "temp", "dumps" ],
+        "note": { "ru": "вход в аккаунт без кода. Это ключ к аккаунту — храните копию только у себя", "en": "sign-in without a code. This is the key to your account — keep the copy to yourself" } },
+      { "name": "PowerToys", "process": "PowerToys", "paths": [ "%LOCALAPPDATA%\\Microsoft\\PowerToys" ],
+        "exclude": [ "Logs", "*Logs", "Updates" ],
+        "note": { "ru": "настройки всех утилит PowerToys", "en": "settings of all PowerToys utilities" } },
+      // Notepad++ в своей папке работает в «локальном» режиме (doLocalConf.xml) — настройки рядом с программой
+      { "name": "Notepad++", "process": "notepad++", "paths": [ "%APPDATA%\\Notepad++", "{programs}\\Notepad++" ],
+        "exclude": [ "plugins", "updater", "localization" ], "excludeFiles": [ "*.exe", "*.dll" ],
+        "note": { "ru": "настройки, темы, открытые вкладки и несохранённые файлы", "en": "settings, themes, open tabs and unsaved files" } }
+    ],
+
+    // Сохранения игр (только то, что лежит не в облаке). Каждая папка — отдельный пункт.
+    "saves": [ "%USERPROFILE%\\Saved Games", "{documents}\\My Games", "%USERPROFILE%\\AppData\\LocalLow" ],
+    // Подпапки, которые не нужны (кэш и служебные папки, а не сохранения)
+    "savesExclude": [ "Microsoft", "Temp", "Intel", "NVIDIA", "NVIDIA Corporation", "Sun", "Unity", "Packages", "Cache", "cache", "logs", "Logs", "Crashes" ]
+  },
+
+  // ---------- Диагностика сети (пункт меню «Диагностика сети», или .\Setup.ps1 -NetCheck) ----------
+  "netcheck": {
+    "seconds": 60,                       // длительность замера пинга
+    "target": "8.8.8.8"                  // кого пинговать в интернете
+  },
+
   // ---------- 6. Система ----------
   "system": {
     "enabled": true,
+    // В меню сразу отмечена группа «Рекомендуется»; «По желанию» — под ваш компьютер и привычки.
+    // Без меню (-All) применяется всё, что здесь задано, в обеих группах.
+    "menuPreselect": true,
+
+    // --- Рекомендуется ---
+    "enableLongPaths": true,             // пути длиннее 260 символов
+    "enableClipboardHistory": true,      // Win+V
+    "disableStickyKeysShortcut": true,   // отключить залипание клавиш по 5×Shift
+    "dns": "google",                     // "google" (8.8.8.8) | "cloudflare" (1.1.1.1) | "" (не менять); с шифрованием DoH
+
+    // --- По желанию ---
     "powerPlan": "high",                 // "balanced" | "high" | "ultimate" | "" (не менять)
     "monitorTimeoutMinutesAC": 15,       // отключение экрана от сети, 0 = никогда, -1 = не менять
     "sleepTimeoutMinutesAC": 0,          // сон от сети, 0 = никогда, -1 = не менять
     "disableHibernation": false,
     "disableFastStartup": false,
-    "enableLongPaths": true,             // пути длиннее 260 символов
-    "enableClipboardHistory": true,      // Win+V
-    "disableStickyKeysShortcut": true,   // отключить залипание клавиш по 5×Shift
     "verboseLogonStatus": false,         // подробные сообщения при входе/выходе
     "excludeDriversFromWindowsUpdate": false,
-    "developerMode": false,
-    "timeZone": ""                       // например "Russian Standard Time"; пусто — не менять
+    "developerMode": false
   }
 }
