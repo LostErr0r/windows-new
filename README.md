@@ -9,7 +9,7 @@ A post-install setup script for Windows 10/11. Everything it does is described i
 - **Apps** — by category (AI, games, bypass/VPN, creative, system…): winget, latest GitHub release, direct link, silent exe/msi install from disk.
 - **Two languages** — the menu runs in English or Russian and switches right in the menu.
 - **Privacy** — telemetry, advertising ID, activity history, Cortana, Bing in Start, Copilot, Recall.
-- **Debloat** — remove built-in apps (Xbox, Bing, Teams, Clipchamp, Solitaire, …; they come back from Microsoft Store). OneDrive optional.
+- **Debloat** — remove built-in apps (Xbox, Bing, Teams, Clipchamp, Solitaire, …; they come back from Microsoft Store). OneDrive (completely: folders, registry, tasks; Desktop and Documents move back out of OneDrive) and Microsoft Edge optional (Edge is removed only if another browser is installed; WebView2 stays).
 - **Explorer & taskbar** — file extensions, hidden files, classic context menu, compact view, navigation pane, widgets, search, seconds in clock, Start "Recommended".
 - **Appearance** — cursor scheme and a third-party `.msstyles` theme (with UltraUXThemePatcher).
 - **System** — power plan, display/sleep timeouts, long paths, clipboard history, Sticky Keys, developer mode, time zone.
@@ -29,7 +29,7 @@ WindowsDoProgram\
 │   ├─ Menu.ps1       console UI: menu and checklists
 │   ├─ Apps.ps1       install apps by category
 │   ├─ Privacy.ps1    telemetry, ads, Cortana, Copilot, Recall
-│   ├─ Debloat.ps1    remove built-in apps, OneDrive
+│   ├─ Debloat.ps1    remove built-in apps, OneDrive, Edge
 │   ├─ Explorer.ps1   Explorer, taskbar, dark theme, Start menu
 │   ├─ Theme.ps1      cursors and theme from resources
 │   └─ System.ps1     power plan, sleep, long paths, clipboard, etc.
@@ -72,7 +72,7 @@ WindowsDoProgram\
 The menu has six sections: Install apps, Privacy and telemetry, Remove built-in apps, Explorer, taskbar, appearance, Looks: cursors and EJECT theme, and System: power and settings.
 
 - **↑↓** — move to a line; a hint for it appears at the bottom.
-- At startup the sections are on, but **nothing inside is ticked**. You tick only what you need. The exceptions are Privacy and telemetry, Remove built-in apps and Explorer: their Recommended group (safe settings; ads, discontinued services, things with a replacement; Explorer and taskbar conveniences) starts ticked. The Optional group (location; Xbox, Phone Link, new Outlook, OneDrive; Explorer and taskbar looks, a matter of taste) you tick yourself — each item's hint says what breaks without it. To have the menu open with the ticks from `config.json` instead, set `"menuPreselect": true` there.
+- At startup the sections are on, but **nothing inside is ticked**. You tick only what you need. The exceptions are Privacy and telemetry, Remove built-in apps and Explorer: their Recommended group (safe settings; ads, discontinued services, things with a replacement; Explorer and taskbar conveniences) starts ticked. The Optional group (location; Xbox, Phone Link, new Outlook, Camera, Sound Recorder, OneDrive, Edge; Explorer and taskbar looks, a matter of taste) you tick yourself — each item's hint says what breaks without it. To have the menu open with the ticks from `config.json` instead, set `"menuPreselect": true` there.
 - **Enter** on a section opens it so you can tick items (see below).
 - **Space** on a section turns it on or off; the ticks inside stay as they are. A section with nothing ticked is skipped and not counted in "Start selected".
 - **Language / Язык** — Space, Enter or **←→** switch the menu between English and Russian. The starting language comes from `"language"` in `config.json` (`"auto"` follows Windows).

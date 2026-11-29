@@ -311,11 +311,26 @@
       { "id": "Microsoft.GamingApp",            "enabled": false },  // приложение Xbox, Game Pass
       { "id": "Microsoft.XboxGamingOverlay",    "enabled": false },  // игровая панель Win+G
       { "id": "Microsoft.YourPhone",            "enabled": false },  // Связь с телефоном
-      { "id": "Microsoft.OutlookForWindows",    "enabled": false }   // новый Outlook
+      { "id": "Microsoft.OutlookForWindows",    "enabled": false },  // новый Outlook
+      { "id": "Microsoft.WindowsCamera",        "enabled": false },  // Камера
+      { "id": "Microsoft.WindowsSoundRecorder", "enabled": false },  // Звукозапись
+      { "id": "MicrosoftCorporationII.QuickAssist", "enabled": false },  // Быстрая помощь
+      { "id": "Microsoft.MicrosoftStickyNotes", "enabled": false },  // Записки
+      { "id": "Microsoft.WindowsAlarms",        "enabled": false },  // Часы (будильник, таймер)
+      { "id": "Microsoft.WebMediaExtensions",   "enabled": false },  // кодеки OGG/Vorbis/Theora для встроенных приложений
+      { "id": "Microsoft.StartExperiencesApp",  "enabled": false },  // веб-содержимое в меню «Пуск»; может вернуться с обновлением
+      // Яндекс Музыка: и версия из Microsoft Store (id), и программа с сайта (uninstall — имя в «Программах и компонентах»)
+      { "id": "*Yandex.Music*", "uninstall": "^(Яндекс[ .]?Музыка|Yandex[ .]?Music)", "enabled": false }
     ],
 
-    // Удалить OneDrive целиком (вместе с синхронизацией)
-    "removeOneDrive": false
+    // Удалить OneDrive без следа: программу, папки, реестр, задачи, автоустановку у новых пользователей.
+    // «Рабочий стол», «Документы» и т.п., перенесённые в OneDrive, сначала возвращаются на обычные места.
+    // Если есть файлы «только в облаке» — удаление отменяется, чтобы они не пропали.
+    "removeOneDrive": false,
+    // Вместе с ним удалить и установщик C:\Windows\System32\OneDriveSetup.exe (крупное обновление Windows может вернуть его)
+    "removeOneDriveSetup": false,
+    // Удалить Microsoft Edge (WebView2 остаётся). Пропускается, если не найден другой браузер.
+    "removeEdge": false
   },
 
   // ---------- 4. Проводник, панель задач, внешний вид ----------

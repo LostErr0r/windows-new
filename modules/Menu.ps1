@@ -25,7 +25,17 @@ function Get-ItemLabels {
         debloat = @{
             apps           = @('Рекомендуется удалить', 'Recommended to remove')
             optionalApps   = @('По желанию', 'Optional')
-            removeOneDrive = @('OneDrive — удалить', 'OneDrive — uninstall')
+            removeOneDrive = @('OneDrive — удалить без следа', 'OneDrive — remove completely')
+            removeOneDriveSetup = @('OneDrive — и установщик из System32', 'OneDrive — also the System32 installer')
+            removeEdge     = @('Microsoft Edge — удалить', 'Microsoft Edge — uninstall')
+            'Microsoft.WindowsCamera'            = @('Камера', 'Camera')
+            'Microsoft.WindowsSoundRecorder'     = @('Звукозапись', 'Sound Recorder')
+            'MicrosoftCorporationII.QuickAssist' = @('Быстрая помощь', 'Quick Assist')
+            'Microsoft.MicrosoftStickyNotes'     = @('Записки', 'Sticky Notes')
+            'Microsoft.WindowsAlarms'            = @('Часы', 'Clock')
+            'Microsoft.WebMediaExtensions'       = @('Расширения для интернет-мультимедиа', 'Web Media Extensions')
+            'Microsoft.StartExperiencesApp'      = @('Приложение Start Experiences', 'Start Experiences App')
+            '*Yandex.Music*'                     = @('Яндекс Музыка', 'Yandex Music')
             'Microsoft.549981C3F5F10'            = 'Cortana'
             'Microsoft.BingNews'                 = @('Новости (Bing)', 'News (Bing)')
             'Microsoft.BingWeather'              = @('Погода (Bing)', 'Weather (Bing)')
@@ -141,8 +151,20 @@ function Get-ItemNotes {
                                            'Turns off location for the whole system: auto time zone, Find my device, and location-based weather and maps stop working.')
         }
         debloat = @{
-            removeOneDrive = @('Удаляет OneDrive и убирает его из Проводника, запрещает синхронизацию. Файлы, уже скачанные из облака, остаются на диске.',
-                               'Uninstalls OneDrive, removes it from Explorer and blocks syncing. Files already downloaded from the cloud stay on disk.')
+            removeOneDrive = @('Программа, папки, реестр, задачи, автоустановка у новых пользователей. Рабочий стол и Документы вернутся из OneDrive. Есть файлы только в облаке — отмена.',
+                               'App, folders, registry, tasks, auto-install for new users. Desktop and Documents move back out of OneDrive. Cloud-only files present — cancelled.')
+            removeOneDriveSetup = @('Удаляет OneDriveSetup.exe из System32 (только вместе с пунктом выше). Крупное обновление Windows может вернуть файл, но сам он не запустится.',
+                                    'Deletes OneDriveSetup.exe from System32 (only with the item above). A major Windows update may restore the file, but it will not run.')
+            removeEdge     = @('Удаляет Edge, WebView2 оставляет. Нужен другой браузер, иначе пропуск. Ссылки из виджетов и справки откроются в браузере по умолчанию.',
+                               'Uninstalls Edge, keeps WebView2. Needs another browser, otherwise skipped. Widget and help links open in your default browser.')
+            'Microsoft.WindowsCamera'           = @('Приложение «Камера». Веб-камера в Zoom, Discord и браузере работает и без него.', 'Camera app. The webcam still works in Zoom, Discord and browsers without it.')
+            'Microsoft.WindowsSoundRecorder'    = @('Запись звука с микрофона. Сам микрофон в других программах работает и без него.', 'Records audio from the mic. The mic still works in other apps without it.')
+            'MicrosoftCorporationII.QuickAssist' = @('Удалённая помощь по коду. Любимый инструмент телефонных мошенников. Удалите, если не помогаете близким через неё.', 'Remote help by code. A favourite tool of phone scammers. Remove it if you do not help family with it.')
+            'Microsoft.MicrosoftStickyNotes'    = @('Заметки-стикеры на рабочем столе. Записки, не синхронизированные с облаком, пропадут.', 'Desktop sticky notes. Notes not synced to the cloud are lost.')
+            'Microsoft.WindowsAlarms'           = @('Будильник, таймер, секундомер, мировое время и фокусировка. Часы на панели задач останутся.', 'Alarms, timer, stopwatch, world clock and focus sessions. The taskbar clock stays.')
+            'Microsoft.WebMediaExtensions'      = @('Кодеки OGG/Vorbis/Theora для встроенных плееров и Проводника. Браузерам и VLC не нужны.', 'OGG/Vorbis/Theora codecs for built-in players and Explorer. Browsers and VLC do not need them.')
+            '*Yandex.Music*'                    = @('Удаляет и версию из Microsoft Store, и программу с сайта Яндекса. Скачанные треки и вход в аккаунт пропадут.', 'Removes both the Microsoft Store version and the app from the Yandex site. Downloaded tracks and sign-in are lost.')
+            'Microsoft.StartExperiencesApp'     = @('Веб-содержимое меню «Пуск» (рекомендации, панель телефона). Части «Пуска» могут не работать; обновление может вернуть.', 'Web content in Start (recommendations, phone panel). Parts of Start may break; an update may bring it back.')
             'Microsoft.549981C3F5F10'           = @('Голосовой помощник, в Windows 11 почти не используется.', 'Voice assistant, barely used in Windows 11.')
             'Microsoft.BingNews'                = @('Лента новостей от Microsoft.', 'Microsoft news feed.')
             'Microsoft.BingWeather'             = @('Погода от Microsoft. Погода в виджетах тоже пропадёт.', 'Microsoft weather. Weather in Widgets goes too.')
