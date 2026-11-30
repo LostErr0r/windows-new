@@ -442,11 +442,16 @@ function Invoke-DownloadedInstaller {
         if (-not $exe) { Write-Log (Tr 'r.notfound' $Name $Path $Run) 'ERROR'; return $false }
     }
     $iargs = @($RunArgs -split '\s+' | Where-Object { $_ })
+    $isMsi = $exe -like '*.msi'
+    if ($isMsi) {
+        $iargs = @('/i', ('"{0}"' -f $exe)) + $iargs
+        $exe = Join-Path $env:SystemRoot 'System32\msiexec.exe'
+    }
     if (Test-DryRun) { Write-Log "run  $exe $($iargs -join ' ')" 'DRY'; return $true }
     Write-Log (Tr 'r.run' $Name) 'STEP'
     Write-Log "run  $exe $($iargs -join ' ')"
     $p = if ($iargs.Count) { Start-Process -FilePath $exe -ArgumentList $iargs -Wait -PassThru } else { Start-Process -FilePath $exe -Wait -PassThru }
-    if ($p.ExitCode -eq 0) { Write-Log (Tr 'w.ok' $Name) 'OK'; return $true }
+    if ($p.ExitCode -eq 0 -or ($isMsi -and $p.ExitCode -in 1641, 3010)) { Write-Log (Tr 'w.ok' $Name) 'OK'; return $true }
     Write-Log (Tr 'l.code' $Name $p.ExitCode) 'WARN'
     return $false
 }

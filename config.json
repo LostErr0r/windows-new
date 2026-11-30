@@ -53,6 +53,15 @@
     // В "dest": {desktop} — рабочий стол, {downloads} — Загрузки, {root} — папка установки программ.
     // Порядок установки: сначала все winget (там WinRAR для .rar), затем GitHub и ссылки, затем с диска.
     "categories": [
+      { "name": { "ru": "Офисные программы", "en": "Office applications" },
+        "apps": [
+          { "name": "WordCraft (Word)",
+            "github": { "repo": "storytold/wordcraft", "asset": "wordcraft-*-windows-x64.msi", "extract": false, "run": true, "args": "/qn /norestart", "detect": "WordCraft" } },
+          { "name": "DeckCraft (PowerPoint)",
+            "github": { "repo": "storytold/deckcraft", "asset": "deckcraft-*-windows-x64.msi", "extract": false, "run": true, "args": "/qn /norestart", "detect": "DeckCraft" } },
+          { "name": "GridCraft (Excel)",
+            "github": { "repo": "storytold/gridcraft", "asset": "gridcraft-*-windows-x64.msi", "extract": false, "run": true, "args": "/qn /norestart", "detect": "GridCraft" } }
+        ] },
       { "name": { "ru": "ИИ", "en": "AI" },
         "apps": [
           { "name": "Bionic",                         "winget": "ElementLabs.Bionic" },
